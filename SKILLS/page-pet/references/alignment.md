@@ -1,6 +1,6 @@
 # Cut and register complete sprites
 
-This workflow adapts selected processes from [spritesheet-expert](https://github.com/gvastethecreator/spritesheet-expert-skill): non-temporal variants, adaptive alpha gutters, reviewed source boxes, exclusive pixel ownership, hashed sources, body-root registration, contact/onion inspection and separate semantic review. The helpers are self-contained. This is not a claim that the upstream full production gate ran.
+This workflow uses non-temporal variants, adaptive alpha gutters, reviewed source boxes, exclusive pixel ownership, hashed sources, body-root registration, contact/onion inspection and separate semantic review. The helpers are self-contained.
 
 ## Inspect before cutting
 
