@@ -76,8 +76,10 @@ export class PagePet extends HTMLElement {
   }
   attributeChangedCallback(name, before, after) {
     if (before === after) return;
-    if (name === 'src' && this.isConnected) this.load(after);
-    else {
+    if (name === 'src') {
+      // On upgrade, isConnected can be true before connectedCallback loads the initial src.
+      if (this.isConnected && this.events?.signal.aborted === false) this.load(after);
+    } else {
       this.updateAttributes();
       if (['motion', 'drag-jelly', 'drag-inertia', 'motion-bounce', 'motion-weight', 'motion-damping', 'reaction-motion', 'reaction-speed', 'click-response'].includes(name)) this.resetMotion();
       if (name === 'draggable' && after === null) this.resetMotion();
@@ -96,7 +98,9 @@ export class PagePet extends HTMLElement {
   }
   async load(src) {
     const sequence = ++this.sequence;
-    this.request?.abort(); this.request = new AbortController();
+    this.request?.abort();
+    if (src === null) return;
+    this.request = new AbortController();
     try {
       const url = new URL(src, document.baseURI);
       if (url.origin !== location.origin) throw new Error('Mascot packs must use the same origin.');
