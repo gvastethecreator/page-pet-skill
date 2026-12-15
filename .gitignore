@@ -5,10 +5,6 @@
 node_modules/
 __pycache__/
 *.pyc
-docs/codemap/.staging/
-docs/codemap/.review/
-docs/codemap/.publication/
-docs/codemap/.publisher.lock
 
 art-source/
 SKILLS/page-pet/art-source/

@@ -21,8 +21,7 @@ Single-context repo:
 ```
 /
 ├── SKILLS/page-pet/
-├── docs/agents/
-└── docs/codemap/
+└── docs/agents/
 ```
 
 ## Vocabulary
