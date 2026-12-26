@@ -2,20 +2,6 @@
 
 Codex skill pack for transparent full-character page pets. Live workflow: `SKILLS/page-pet/SKILL.md`.
 
-## Agent skills
-
-### Issue tracker
-
-GitHub Issues and the linked GitHub Project hold live state. `.scratch/` holds synchronized local mirrors. See [issue tracker](docs/agents/issue-tracker.md).
-
-### Triage labels
-
-`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See [triage labels](docs/agents/triage-labels.md).
-
-### Domain docs
-
-Single-context. See [domain docs](docs/agents/domain.md).
-
 ## Commands
 
 From the repository root:

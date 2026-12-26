@@ -21,9 +21,3 @@ The GitHub Pages site is `SKILLS/page-pet/` (landing, playground, runtime, and c
 - Publish only through `scripts/review_gaze.py publish` after a completed visual review.
 - Keep private source dumps, retired packs, and operator notes outside the tracked tree.
 - Preserve reduced-motion, pause, pointer cancellation, and cleanup when changing motion.
-
-## Navigate the source
-
-The generated [code map](docs/codemap/codemap.md) links modules and direct calls. Its [interactive view](docs/codemap/codemap.html) exposes the same source evidence. Static reachability does not prove runtime behavior.
-
-When module boundaries or dependencies change, refresh `codemap.json`, `codemap.md`, `codemap.html`, and `codemap.lock` together with the `maintain-code-map` tool. Keep review/staging files ignored. The map is contributor documentation; it is not part of the installable skill or the product test gate.
