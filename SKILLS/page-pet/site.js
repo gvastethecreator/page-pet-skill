@@ -1,3 +1,4 @@
+const local = (en, es) => document.documentElement.lang === "es" ? es : en;
 const pet = document.querySelector('#pet');
 const nameEl = document.querySelector('#pet-name');
 const roster = document.querySelector('#roster');
@@ -9,17 +10,17 @@ pet.addEventListener('page-pet-ready', () => {
   stage.setAttribute('aria-busy', 'false');
   placeholder.hidden = true;
   pet.inert = false;
-  hint.textContent = 'Move to look. Click to react.';
+  hint.textContent = local("Move to look. Click to react.", "Mové el puntero para que te siga con la mirada. Hacé clic para que reaccione.");
 });
 pet.addEventListener('page-pet-error', () => {
   stage.setAttribute('aria-busy', 'false');
   stage.dataset.error = 'true';
-  hint.textContent = 'Preview unavailable. Select the pet to retry.';
+  hint.textContent = local("Preview unavailable. Select the pet to retry.", "Vista previa no disponible. Elegí la mascota para volver a intentar.");
 });
 
-const catalog = await fetch('./assets/catalog.json').then(response => response.json());
+const catalog = await fetch(new URL('./assets/catalog.json', import.meta.url)).then(response => response.json());
 const packs = await Promise.all(catalog.map(async entry => {
-  const manifestUrl = new URL(entry, new URL('./assets/catalog.json', location.href));
+  const manifestUrl = new URL(entry, new URL('./assets/catalog.json', import.meta.url));
   const manifest = await fetch(manifestUrl).then(response => response.json());
   const folder = new URL('.', manifestUrl);
   return { name: manifest.name, manifestUrl: manifestUrl.href, thumb: new URL('thumb.webp', folder).href };
@@ -32,10 +33,10 @@ function select(pack, button) {
   placeholder.src = pack.thumb;
   placeholder.hidden = false;
   pet.inert = true;
-  hint.textContent = 'Loading interactive preview…';
+  hint.textContent = local("Loading interactive preview\u2026", "Cargando la vista interactiva…");
   pet.removeAttribute('src');
   pet.setAttribute('src', pack.manifestUrl);
-  pet.setAttribute('label', `${pack.name}: click to react`);
+  describePet(pack.name);
   nameEl.textContent = pack.name;
   for (const card of roster.querySelectorAll('button')) {
     const active = card === button;
@@ -62,4 +63,13 @@ for (const pack of packs) {
   roster.append(button);
 }
 
+function describePet(name) {
+  pet.setAttribute('label', name + local(': click to react', ': hacé clic para que reaccione'));
+}
+document.addEventListener('site-language', () => {
+  describePet(nameEl.textContent);
+  hint.textContent = stage.hasAttribute('data-error')
+    ? local('Preview unavailable. Select the pet to retry.', 'Vista previa no disponible. Elegí la mascota para volver a intentar.')
+    : local('Move to look. Click to react.', 'Mové el puntero para que te siga con la mirada. Hacé clic para que reaccione.');
+});
 select(packs[0], roster.firstElementChild);

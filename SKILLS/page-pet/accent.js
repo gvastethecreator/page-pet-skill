@@ -1,4 +1,6 @@
 (() => {
+  const colors = {red:'rojo',orange:'naranja',yellow:'amarillo',green:'verde',cyan:'cian',blue:'azul',violet:'violeta',pink:'rosa'};
+  const es = () => document.documentElement.lang === 'es';
   const palette = [
     { name: 'red', value: '#ff7166', hover: '#ff887d' },
     { name: 'orange', value: '#ff9b55', hover: '#ffaf72' },
@@ -62,10 +64,10 @@
     const mark = document.querySelector('.brand-mark');
     const status = document.querySelector('#accent-status');
     if (mark) {
-      mark.setAttribute('aria-label', 'Change accent color. Current color: ' + color.name + '.');
-      mark.title = 'Accent: ' + color.name + ' · click for the next color';
+      mark.setAttribute('aria-label', (es() ? 'Cambiar color de acento. Color actual: ' + colors[color.name] : 'Change accent color. Current color: ' + color.name) + '.');
+      mark.title = es() ? 'Acento: ' + colors[color.name] + ' · hacé clic para cambiarlo' : 'Accent: ' + color.name + ' · click for the next color';
     }
-    if (status && animate) status.textContent = 'Accent color changed to ' + color.name + '.';
+    if (status && animate) status.textContent = (es() ? 'Nuevo color de acento: ' + colors[color.name] : 'Accent color changed to ' + color.name) + '.';
     if (!animate) return;
 
     root.classList.add('accent-changing');
@@ -78,13 +80,14 @@
     }
   }
 
+  document.addEventListener('site-language', () => updateColor(index));
   updateColor(index);
   document.addEventListener('DOMContentLoaded', () => {
     const mark = document.querySelector('.brand-mark');
     if (mark) {
       const color = palette[index];
-      mark.setAttribute('aria-label', 'Change accent color. Current color: ' + color.name + '.');
-      mark.title = 'Accent: ' + color.name + ' · click for the next color';
+      mark.setAttribute('aria-label', (es() ? 'Cambiar color de acento. Color actual: ' + colors[color.name] : 'Change accent color. Current color: ' + color.name) + '.');
+      mark.title = es() ? 'Acento: ' + colors[color.name] + ' · hacé clic para cambiarlo' : 'Accent: ' + color.name + ' · click for the next color';
       mark.addEventListener('click', () => updateColor(index + 1, true));
     }
   }, { once: true });

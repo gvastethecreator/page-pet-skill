@@ -1,3 +1,4 @@
+const local = (en, es) => document.documentElement.lang === "es" ? es : en;
 import '../runtime/page-pet.js';
 import { validateManifest, validateImages, decodeImage, sheetNames } from '../runtime/manifest.js';
 import { drawPose } from '../runtime/puppet.js';
@@ -19,15 +20,16 @@ const motionPresets = {
   elastic: { physics: 70, jelly: 45, inertia: 75, bounce: 75, weight: 30, damping: 30, reactionMotion: 90, reactionSpeed: 110, clickResponse: 35 },
 };
 const defaults = { size: 320, x: 50, y: 53, surface: 'paper', tracking: true, idle: true, paused: false, guides: false, onion: false, placement: 'free', neck: 0, ...motionPresets.soft, clickReaction: 'cycle', bodyPose: 'auto' };
+let lastFrame;
 let settings = { ...defaults }, selected = null, kind = 'gaze', reactionPage = 0;
 const dockStack = [];
-const labels = { blink: 'Blink', happy: 'Happy', love: 'Love', surprised: 'Surprise', sleep: 'Sleep', laugh: 'Laugh', wink: 'Wink', kiss: 'Kiss', shrug: 'Shrug', offer: 'Offer', hug: 'Hug', shy: 'Shy', dance: 'Dance', idle: 'Idle', think: 'Think', wave: 'Wave', celebrate: 'Celebrate' };
+const englishLabels = { blink: 'Blink', happy: 'Happy', love: 'Love', surprised: 'Surprise', sleep: 'Sleep', laugh: 'Laugh', wink: 'Wink', kiss: 'Kiss', shrug: 'Shrug', offer: 'Offer', hug: 'Hug', shy: 'Shy', dance: 'Dance', idle: 'Idle', think: 'Think', wave: 'Wave', celebrate: 'Celebrate' };
 let noticeTimer;
 const notice = text => {
   clearTimeout(noticeTimer); $('#notice').textContent = text;
   noticeTimer = setTimeout(() => { $('#notice').textContent = ''; }, 5000);
 };
-Object.assign(labels, { worried: 'Worried', annoyed: 'Annoyed', smug: 'Smug', confused: 'Confused', excited: 'Excited', point: 'Point', clap: 'Clap', proud: 'Proud', stretch: 'Stretch', shush: 'Shush', rest: 'Rest', calm: 'Calm' });
+Object.assign(englishLabels, { worried: 'Worried', annoyed: 'Annoyed', smug: 'Smug', confused: 'Confused', excited: 'Excited', point: 'Point', clap: 'Clap', proud: 'Proud', stretch: 'Stretch', shush: 'Shush', rest: 'Rest', calm: 'Calm' });
 try {
   const saved = JSON.parse(localStorage.getItem('mascot-atelier-settings'));
   if (saved) {
@@ -39,10 +41,46 @@ try {
   }
 } catch { /* Storage is optional. The live editor still works. */ }
 
+const spanishLabels = {
+  "Blink": "Parpadeo",
+  "Happy": "Alegría",
+  "Love": "Amor",
+  "Surprise": "Sorpresa",
+  "Sleep": "Sueño",
+  "Laugh": "Risa",
+  "Wink": "Guiño",
+  "Kiss": "Beso",
+  "Shrug": "Encogerse de hombros",
+  "Offer": "Ofrecer",
+  "Hug": "Abrazo",
+  "Shy": "Timidez",
+  "Dance": "Baile",
+  "Idle": "Reposo",
+  "Think": "Pensar",
+  "Wave": "Saludar",
+  "Celebrate": "Festejo",
+  "Worried": "Preocupación",
+  "Annoyed": "Molestia",
+  "Smug": "Suficiencia",
+  "Confused": "Confusión",
+  "Excited": "Entusiasmo",
+  "Point": "Señalar",
+  "Clap": "Aplaudir",
+  "Proud": "Orgullo",
+  "Stretch": "Estirarse",
+  "Shush": "Pedir silencio",
+  "Rest": "Descanso",
+  "Calm": "Calma"
+};
+const labels = {};
+function translateReactions() {
+  for (const [key, name] of Object.entries(englishLabels)) labels[key] = local(name, spanishLabels[name]);
+}
 function save() {
-  try { localStorage.setItem('mascot-atelier-settings', JSON.stringify(settings)); } catch { notice('Settings work for this session. Local storage is unavailable.'); }
+  try { localStorage.setItem('mascot-atelier-settings', JSON.stringify(settings)); } catch { notice(local("Settings work for this session. Local storage is unavailable.", "Los ajustes se conservan durante la sesión. El almacenamiento local no está disponible.")); }
 }
 
+translateReactions();
 function applySettings() {
   settings.size = Math.max(100, Math.min(360, settings.size));
   settings.x = Math.max(0, Math.min(100, settings.x)); settings.y = Math.max(0, Math.min(100, settings.y));
@@ -94,9 +132,9 @@ function applyPosition() {
 }
 
 function updateMode() {
-  $('#mode-label').textContent = settings.paused ? 'Paused' : mascot.locked ? 'Held pose'
-    : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Reduced motion'
-      : settings.tracking ? selected?.manifest.layers ? 'Two layers · live' : 'Follows pointer' : 'Idle';
+  $('#mode-label').textContent = settings.paused ? local("Paused", "En pausa") : mascot.locked ? local("Held pose", "Pose fija")
+    : matchMedia('(prefers-reduced-motion: reduce)').matches ? local("Reduced motion", "Movimiento reducido")
+      : settings.tracking ? selected?.manifest.layers ? local("Two layers \u00b7 live", "Dos capas · en vivo") : local("Follows pointer", "Sigue el puntero") : local('Idle', 'Reposo');
 }
 
 function updateCode() {
@@ -143,7 +181,7 @@ function collection() {
     const button = document.createElement('button');
     button.className = `collection-card${pack === selected ? ' active' : ''}`;
     button.title = pack.manifest.name;
-    button.setAttribute('aria-label', `Select ${pack.manifest.name}`);
+    button.setAttribute('aria-label', local(`Select ${pack.manifest.name}`, `Elegí ${pack.manifest.name}`));
     button.setAttribute('aria-pressed', pack === selected);
     const art = document.createElement('div'); art.className = 'collection-art';
     if (pack.thumb) {
@@ -190,7 +228,7 @@ function showLoader(pack, received, total) {
   $('#loader-fill').style.setProperty('--load', `${Math.round(ratio * 100)}%`);
   $('#loader-readout').textContent = total
     ? `${pack.manifest.name} · ${(received / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`
-    : received ? `${pack.manifest.name} · ${(received / 1e6).toFixed(1)} MB` : `Loading ${pack.manifest.name}`;
+    : received ? `${pack.manifest.name} · ${(received / 1e6).toFixed(1)} MB` : local(`Loading ${pack.manifest.name}`, `Cargando ${pack.manifest.name}`);
 }
 
 function hideLoader() {
@@ -252,7 +290,7 @@ async function loadPack(pack) {
   } catch (error) {
     if (error.name === 'AbortError' || serial !== loadSerial) return;
     hideLoader();
-    notice(`Unable to load ${pack.manifest.name}. Select it again.`);
+    notice(local(`Unable to load ${pack.manifest.name}. Select it again.`, `No se pudo cargar ${pack.manifest.name}. Volvé a elegirlo.`));
   }
 }
 
@@ -260,7 +298,7 @@ function selectPack(pack) {
   selected = pack;
   reactionPage = 0;
   $('#stage-name').textContent = `${pack.manifest.name.toUpperCase()} / ${String(packs.indexOf(pack) + 1).padStart(3, '0')}`;
-  mascot.setAttribute('label', `${pack.manifest.name}: click to react. Use the arrow keys to move it.`);
+  mascot.setAttribute('label', local(`${pack.manifest.name}: click to react. Use the arrow keys to move it.`, `${pack.manifest.name}: hacé clic para que reaccione. Usá las flechas para moverlo.`));
   collection();
   if (!pack.images) { showLoader(pack, 0, 0); loadPack(pack); return; }
   hideLoader();
@@ -272,9 +310,9 @@ function selectPack(pack) {
   const gaze = pack.manifest.frames.filter(f => f.kind === 'gaze').length;
   const reactions = pack.manifest.frames.filter(f => f.kind === 'reaction');
   $('#gaze-count').textContent = gaze; $('#reaction-count').textContent = reactions.length;
-  $('#pose-count').textContent = pack.manifest.layers ? `${gaze} head turns · 2 sprite layers.` : `${gaze} gaze views. ${reactions.length} reactions.`;
+  $('#pose-count').textContent = pack.manifest.layers ? local(`${gaze} head turns · 2 sprite layers.`, `${gaze} giros de cabeza · 2 capas.`) : local(`${gaze} gaze views. ${reactions.length} reactions.`, `${gaze} miradas. ${reactions.length} reacciones.`);
   document.querySelector('[data-kind="reaction"]').hidden = false;
-  document.querySelector('[data-kind="gaze"]').firstChild.textContent = 'Gaze ';
+  document.querySelector('[data-kind="gaze"]').firstChild.textContent = local("Gaze ", "Mirada ");
   const hasIdle = pack.manifest.frames.some(f => ['blink', 'sleep'].includes(f.id));
   $('#idle').disabled = !hasIdle;
   $('#idle').closest('label').style.display = hasIdle ? '' : 'none';
@@ -282,14 +320,14 @@ function selectPack(pack) {
   for (const layer of ['body', 'head']) { $(`#show-${layer}`).checked = true; mascot.removeAttribute(`data-hide-${layer}`); }
   $('#neck-control').hidden = !pack.manifest.layers; $('#body-control').hidden = !pack.manifest.layers;
   $('#neck').min = mascot.neckRange[0]; $('#neck').max = mascot.neckRange[1];
-  $('#click-reaction').replaceChildren(new Option('Cycle reactions', 'cycle'), new Option('No reaction', 'off'));
+  $('#click-reaction').replaceChildren(new Option(local("Cycle reactions", "Alternar reacciones"), 'cycle'), new Option(local("No reaction", "Sin reacción"), 'off'));
   $('#reaction-preview').replaceChildren();
   for (const frame of reactions) {
     const label = labels[frame.id] || frame.id;
     $('#reaction-preview').add(new Option(label, frame.id));
     if (!['blink','sleep'].includes(frame.id)) $('#click-reaction').add(new Option(label, frame.id));
   }
-  $('#body-pose').replaceChildren(new Option('Automatic', 'auto'));
+  $('#body-pose').replaceChildren(new Option(local("Automatic", "Automática"), 'auto'));
   for (const body of pack.manifest.layers?.bodyFrames || []) $('#body-pose').add(new Option(labels[body.id.replace('body-', '')] || body.id, body.id));
   if (![...$('#body-pose').options].some(o => o.value === settings.bodyPose)) settings.bodyPose = 'auto';
   if (![...$('#click-reaction').options].some(o => o.value === settings.clickReaction)) settings.clickReaction = 'cycle';
@@ -306,6 +344,30 @@ $('#collection-next').addEventListener('click', () => scrollCollection(1));
 $('#collection').addEventListener('scroll', syncCollectionScroll, { passive: true });
 new ResizeObserver(syncCollectionScroll).observe($('#collection'));
 
+document.addEventListener('site-language', () => {
+  translateReactions();
+  updateMode();
+  for (const option of $('#placement').options) {
+    if (option.value === 'free') continue;
+    const [x,y] = option.value.split(',');
+    option.textContent = rowNames()[y] + ' · ' + colNames()[x];
+  }
+  const options = {cycle: local('Cycle reactions','Alternar reacciones'), off: local('No reaction','Sin reacción'), auto: local('Automatic','Automática')};
+  for (const option of document.querySelectorAll('#body-pose option, #reaction-preview option, #click-reaction option')) {
+    const name = options[option.value] || labels[option.value.replace('body-','')];
+    if (name) option.textContent = name;
+  }
+  if (!selected?.images) return;
+  const name = selected.manifest.name;
+  mascot.setAttribute('label', name + local(': click to react. Use the arrow keys to move it.', ': hacé clic para que reaccione. Usá las flechas para moverlo.'));
+  const count = $('#gaze-count').textContent;
+  $('#pose-count').textContent = selected.manifest.layers
+    ? count + local(' head turns · 2 sprite layers.', ' giros de cabeza · 2 capas.')
+    : count + local(' gaze views. ', ' miradas. ') + $('#reaction-count').textContent + local(' reactions.', ' reacciones.');
+  for (const card of document.querySelectorAll('#collection button[title]')) card.ariaLabel = local('Select ', 'Elegí ') + card.title;
+  gallery();
+  if (lastFrame) describeFrame(lastFrame);
+});
 function gallery() {
   $('#poses').replaceChildren();
   if (!selected) return;
@@ -323,8 +385,8 @@ function gallery() {
   for (const frame of pageFrames) {
     const button = document.createElement('button'); button.className = 'pose-card'; button.dataset.frame = frame.id;
     const label = frame.kind === 'gaze' ? gazeLabel(frame.gaze) : labels[frame.id] || frame.id;
-    button.title = frame.kind === 'gaze' ? `Head: x=${frame.gaze[0]}, y=${frame.gaze[1]}` : frame.id;
-    button.setAttribute('aria-label', `View pose ${label}`);
+    button.title = frame.kind === 'gaze' ? local(`Head: x=${frame.gaze[0]}, y=${frame.gaze[1]}`, `Cabeza: x=${frame.gaze[0]}, y=${frame.gaze[1]}`) : frame.id;
+    button.setAttribute('aria-label', local(`View pose ${label}`, `Ver pose ${label}`));
     const caption = document.createElement('span'); caption.textContent = label;
     button.append(thumbnail(selected, frame), caption);
     button.addEventListener('click', () => { mascot.pose(frame.id); updateMode(); });
@@ -333,12 +395,12 @@ function gallery() {
 }
 
 function gazeLabel([x, y]) {
-  const horizontal = x === 0 ? 'Center' : `${Math.abs(x) < .75 ? 'Slight ' : ''}${x < 0 ? 'left' : 'right'}`;
-  return y === 0 ? horizontal : `${Math.abs(y) < .75 ? 'Slight ' : ''}${y < 0 ? 'up' : 'down'} · ${horizontal.toLowerCase()}`;
+  const horizontal = x === 0 ? local("Center", "Centro") : `${Math.abs(x) < .75 ? local("Slight ", "Un poco hacia ") : ''}${x < 0 ? local("left", "izquierda") : local("right", "derecha")}`;
+  return y === 0 ? horizontal : `${Math.abs(y) < .75 ? local("Slight ", "Un poco hacia ") : ''}${y < 0 ? local("up", "arriba") : local("down", "abajo")} · ${horizontal.toLowerCase()}`;
 }
 
 function download(blob, name) {
-  if (!blob) { notice('Unable to create the file.'); return; }
+  if (!blob) { notice(local("Unable to create the file.", "No se pudo crear el archivo.")); return; }
   const url = URL.createObjectURL(blob), anchor = document.createElement('a');
   anchor.href = url; anchor.download = name; anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
@@ -347,10 +409,11 @@ function download(blob, name) {
 for (const layer of ['body', 'head']) $(`#show-${layer}`).addEventListener('change', event => {
   mascot.toggleAttribute(`data-hide-${layer}`, !event.target.checked);
 });
-const rowNames = ['Top', 'Center', 'Bottom'], colNames = ['left', 'mid-left', 'center', 'mid-right', 'right'];
+const rowNames = () => local(['Top', 'Center', 'Bottom'], ['Arriba','Centro','Abajo']);
+const colNames = () => local(['left','mid-left','center','mid-right','right'], ['izquierda','centro izquierda','centro','centro derecha','derecha']);
 for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) {
   const option = document.createElement('option'); option.value = `${x},${y}`;
-  option.textContent = `${rowNames[y]} · ${colNames[x]}`; $('#placement').append(option);
+  option.textContent = `${rowNames()[y]} · ${colNames()[x]}`; $('#placement').append(option);
 }
 $('#placement').addEventListener('change', event => {
   settings.placement = event.target.value;
@@ -389,50 +452,54 @@ mascot.addEventListener('page-pet-move', event => {
   clearTimeout(movementSave); movementSave = setTimeout(save, 180);
 });
 mascot.addEventListener('page-pet-frame', event => {
+  lastFrame = event.detail;
+  describeFrame(event.detail);
+});
+function describeFrame(detail) {
   updateMode();
-  const frame = selected?.manifest.frames.find(frame => frame.id === event.detail.id);
+  const frame = selected?.manifest.frames.find(frame => frame.id === detail.id);
   const gaze = frame?.gaze;
-  const direction = gaze ? [gaze[1] < -.1 ? 'Up' : gaze[1] > .1 ? 'Down' : '', gaze[0] < -.1 ? 'left' : gaze[0] > .1 ? 'right' : ''].filter(Boolean).join(' · ') : '';
-  $('#frame-status').textContent = gaze ? direction || 'Looking ahead' : labels[event.detail.reaction || event.detail.id] || 'Reaction';
-  $('#frame-status').title = selected?.manifest.layers ? `Body: ${event.detail.body} · ${event.detail.id}` : event.detail.id;
+  const direction = gaze ? [gaze[1] < -.1 ? local("Up", "Arriba") : gaze[1] > .1 ? local("Down", "Abajo") : '', gaze[0] < -.1 ? local("left", "izquierda") : gaze[0] > .1 ? local("right", "derecha") : ''].filter(Boolean).join(' · ') : '';
+  $('#frame-status').textContent = gaze ? direction || local("Looking ahead", "Al frente") : labels[detail.reaction || detail.id] || local("Reaction", "Reacción");
+  $('#frame-status').title = selected?.manifest.layers ? local(`Body: ${detail.body} · ${detail.id}`, `Cuerpo: ${detail.body} · ${detail.id}`) : detail.id;
   document.querySelectorAll('.pose-card').forEach(button => {
-    const active = button.dataset.frame === event.detail.id || button.dataset.frame === event.detail.reaction;
+    const active = button.dataset.frame === detail.id || button.dataset.frame === detail.reaction;
     button.classList.toggle('active', active); button.setAttribute('aria-pressed', active);
   });
-});
+}
 mascot.addEventListener('page-pet-error', event => notice(event.detail.message));
 $('#live').addEventListener('click', () => { mascot.unlock(); settings.paused = false; applySettings(); save(); });
-$('#reset').addEventListener('click', () => { settings = { ...defaults }; mascot.unlock(); applySettings(); save(); notice('Settings reset. The collection is still here.'); });
+$('#reset').addEventListener('click', () => { settings = { ...defaults }; mascot.unlock(); applySettings(); save(); notice(local("Settings reset. The collection is still here.", "Se restablecieron los ajustes. Conservás la colección.")); });
 $('#export-png').addEventListener('click', async () => {
   if (!selected) return;
   const frame = mascot.currentFrame.id;
-  download(await mascot.toBlob(), `${frame}.png`); notice(`Exported transparent PNG: ${frame}.`);
+  download(await mascot.toBlob(), `${frame}.png`); notice(local(`Exported transparent PNG: ${frame}.`, `PNG transparente exportado: ${frame}.`));
 });
 $('#export-settings').addEventListener('click', () => {
   if (!selected) return;
   const exported = { version: 1, mascot: selected.manifest.name, ...settings };
   if (!selected.manifest.layers) { delete exported.neck; delete exported.bodyPose; }
   download(new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' }), 'mascot-settings.json');
-  notice('Settings saved. The pack files stay in the pet folder.');
+  notice(local("Settings saved. The pack files stay in the pet folder.", "Ajustes guardados. Los archivos siguen en la carpeta de la mascota."));
 });
 $('#copy-code').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('#embed-code').textContent); notice('Code copied. Also copy the runtime folder and the pack into your project.'); }
-  catch { notice('Unable to use the clipboard. Select the code and copy it.'); }
+  try { await navigator.clipboard.writeText($('#embed-code').textContent); notice(local("Code copied. Also copy the runtime folder and the pack into your project.", "Código copiado. Copiá también la carpeta de ejecución y el paquete a tu proyecto.")); }
+  catch { notice(local("Unable to use the clipboard. Select the code and copy it.", "No se pudo usar el portapapeles. Seleccioná el código y copialo.")); }
 });
 $('#import-button').addEventListener('click', () => $('#import-files').click());
 $('#import-files').addEventListener('change', async event => {
   const files = [...event.target.files], urls = [];
   try {
-    if (new Set(files.map(f => f.name)).size !== files.length) throw new Error('Import one pack. File names must be unique.');
+    if (new Set(files.map(f => f.name)).size !== files.length) throw new Error(local("Import one pack. File names must be unique.", "Importá un solo paquete. Los archivos deben tener nombres distintos."));
     const source = files.find(f => f.name === 'manifest.json');
-    if (!source) throw new Error('Select manifest.json and every sheet together.');
+    if (!source) throw new Error(local("Select manifest.json and every sheet together.", "Seleccioná manifest.json junto con todas las hojas."));
     if (files.some(f => f.size > 32 * 1024 * 1024) || files.reduce((sum, f) => sum + f.size, 0) > 128 * 1024 * 1024)
-      throw new Error('Pack is too large. Keep each file under 32 MB and the set under 128 MB.');
+      throw new Error(local("Pack is too large. Keep each file under 32 MB and the set under 128 MB.", "El paquete es demasiado grande. Cada archivo debe pesar menos de 32 MB y el conjunto menos de 128 MB."));
     const manifest = validateManifest(JSON.parse(await source.text()));
     const images = new Map();
     for (const name of sheetNames(manifest)) {
       const file = files.find(f => f.name === name);
-      if (!file) throw new Error(`Missing ${name}. Select every file in the pack together.`);
+      if (!file) throw new Error(local(`Missing ${name}. Select every file in the pack together.`, `Falta ${name}. Seleccioná todos los archivos juntos.`));
       const url = URL.createObjectURL(file); urls.push(url); images.set(name, await decodeImage(url));
     }
     validateImages(manifest, images);
@@ -443,15 +510,15 @@ $('#import-files').addEventListener('change', async event => {
       const pixels = ctx.getImageData(0, 0, 64, 64).data;
       let clear = 0, solid = 0;
       for (let i = 3; i < pixels.length; i += 4) { if (pixels[i] === 0) clear++; if (pixels[i] > 128) solid++; }
-      if (clear < 328 || solid < 32) throw new Error(`${frame.id}: needs a visible character and real transparency.`);
+      if (clear < 328 || solid < 32) throw new Error(local(`${frame.id}: needs a visible character and real transparency.`, `${frame.id}: el personaje debe verse y tener transparencia real.`));
     }
     const pack = { manifest, images, imported: true, readFile: async (name, optional = false) => {
       const file = files.find(f => f.name === name);
-      if (!file && !optional) throw new Error(`Missing ${name}`);
+      if (!file && !optional) throw new Error(local(`Missing ${name}`, `Falta ${name}`));
       return file ? file.arrayBuffer() : null;
     } }; packs.push(pack); selectPack(pack);
-    notice(`${manifest.name} imported. It stays for this session. Keep its files.`);
-  } catch (error) { notice(`Unable to import the pack: ${error.message}`); }
+    notice(local(`${manifest.name} imported. It stays for this session. Keep its files.`, `Importaste ${manifest.name} para esta sesión. Conservá los archivos.`));
+  } catch (error) { notice(local(`Unable to import the pack: ${error.message}`, `No se pudo importar el paquete: ${error.message}`)); }
   finally { urls.forEach(url => URL.revokeObjectURL(url)); event.target.value = ''; }
 });
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -460,13 +527,13 @@ motion.addEventListener('change', motionNote); motionNote();
 new ResizeObserver(applySettings).observe(stage);
 applySettings();
 try {
-  const response = await fetch('../assets/catalog.json');
-  if (!response.ok) throw new Error(`Catalog request failed: HTTP ${response.status}`);
+  const response = await fetch(new URL('../assets/catalog.json', import.meta.url));
+  if (!response.ok) throw new Error(local(`Catalog request failed: HTTP ${response.status}`, `No se pudo cargar la colección: HTTP ${response.status}`));
   for (const entry of await response.json()) {
     const url = new URL(entry, response.url);
-    if (url.origin !== location.origin) throw new Error('The catalog only loads packs from this site.');
+    if (url.origin !== location.origin) throw new Error(local("The catalog only loads packs from this site.", "La colección solo carga paquetes de este sitio."));
     const result = await fetch(url);
-    if (!result.ok) throw new Error(`Pack: HTTP ${result.status}`);
+    if (!result.ok) throw new Error(local(`Pack: HTTP ${result.status}`, `Paquete: HTTP ${result.status}`));
     const manifestBytes = await result.arrayBuffer();
     const manifest = validateManifest(JSON.parse(new TextDecoder().decode(manifestBytes)));
     packs.push({ manifest, manifestBytes, images: null, sheetHashes: null, slug: new URL('.', url).pathname.split('/').filter(Boolean).at(-1), thumb: new URL('thumb.webp', url).href, base: url, readFile: async (name, optional = false) => {
@@ -477,9 +544,9 @@ try {
       return response.arrayBuffer();
     } });
   }
-  if (!packs.length) throw new Error('The catalog is empty. Import a pack to start.');
+  if (!packs.length) throw new Error(local("The catalog is empty. Import a pack to start.", "La colección está vacía. Importá un paquete para empezar."));
   selectPack(packs[0]);
-} catch (error) { notice(error.message); $('#frame-status').textContent = 'No pack'; }
+} catch (error) { notice(error.message); $('#frame-status').textContent = local("No pack", "Sin paquete"); }
 
 $('#open-integration').addEventListener('click', () => $('#integration-dialog').showModal());
 $('#close-integration').addEventListener('click', () => $('#integration-dialog').close());
@@ -489,12 +556,12 @@ $('#close-workflow').addEventListener('click', () => $('#workflow-dialog').close
 let inspection = null;
 let inspectionRun = 0;
 $('#open-review').addEventListener('click', async () => {
-  if (!selected) return notice('Wait for the pack to finish loading.');
+  if (!selected) return notice(local("Wait for the pack to finish loading.", "Esperá a que se termine de cargar el paquete."));
   const pack = selected;
   const run = ++inspectionRun;
   inspection = null; $('#download-review').disabled = true;
-  $('#review-title').textContent = `Review · ${pack.manifest.name}`;
-  $('#review-results').textContent = 'Measuring alpha and checking files…';
+  $('#review-title').textContent = local(`Review · ${pack.manifest.name}`, `Revisión · ${pack.manifest.name}`);
+  $('#review-results').textContent = local("Measuring alpha and checking files\u2026", "Midiendo la transparencia y revisando los archivos…");
   $('#review-dialog').showModal();
   try {
     const result = await inspectPack(pack);
@@ -502,7 +569,7 @@ $('#open-review').addEventListener('click', async () => {
     inspection = result;
     renderInspection($('#review-results'), inspection);
     $('#download-review').disabled = false;
-  } catch (error) { if (run === inspectionRun) $('#review-results').textContent = `Unable to review: ${error.message}`; }
+  } catch (error) { if (run === inspectionRun) $('#review-results').textContent = local(`Unable to review: ${error.message}`, `No se pudo revisar: ${error.message}`); }
 });
 $('#close-review').addEventListener('click', () => $('#review-dialog').close());
 $('#download-review').addEventListener('click', () => {
@@ -511,7 +578,7 @@ $('#download-review').addEventListener('click', () => {
 $('#compare-neutral').addEventListener('click', () => {
   settings.guides = true; settings.onion = true;
   applySettings(); $('#review-dialog').close();
-  notice('Anchors and the neutral pose are on. Choose poses to compare. Turn them off in Scene.');
+  notice(local("Anchors and the neutral pose are on. Choose poses to compare. Turn them off in Scene.", "Se activaron los anclajes y la pose neutra. Elegí poses para comparar. Podés desactivarlos en Escena."));
 });
 
 for (const [id,key] of [['click-reaction','clickReaction'],['body-pose','bodyPose']]) {

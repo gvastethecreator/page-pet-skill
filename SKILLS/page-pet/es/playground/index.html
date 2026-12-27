@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Page Pet — Editor de mascotas</title>
+<script>
+(() => {
+  const root = "/page-pet-skill/playground/";
+  const key = "language:" + "/page-pet-skill/";
+  let saved;
+  try { saved = localStorage.getItem(key); } catch {}
+  const preferred = saved || (navigator.languages || [navigator.language])
+    .map(tag => tag.split("-")[0].toLowerCase())
+    .find(lang => lang === "en" || lang === "es");
+  const robot = navigator.webdriver || /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|lighthouse|google|yandex/i.test(navigator.userAgent);
+  if (!robot && new URLSearchParams(location.search).get("lang") !== "en" && location.pathname === root && preferred === "es") {
+    location.replace("/page-pet-skill/es/playground/" + location.search + location.hash);
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[data-language]");
+    if (!link) return;
+    const target = new URL(link.href);
+    target.search = location.search;
+    target.hash = location.hash;
+    target.searchParams.delete("lang");
+    try { localStorage.setItem(key, link.dataset.language); }
+    catch { target.searchParams.set("lang", link.dataset.language); }
+    link.href = target.href;
+  });
+})();
+</script>
+<meta name="description" content="Elegí una mascota, probá las poses y reacciones, ajustá cómo se mueve y copiá el código para integrarla en tu página.">
+<link rel="canonical" href="https://gvastethecreator.github.io/page-pet-skill/es/playground/">
+<link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/page-pet-skill/playground/">
+<link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/page-pet-skill/es/playground/">
+<link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/page-pet-skill/playground/">
+<meta property="og:title" content="Page Pet — Editor de mascotas">
+<meta property="og:description" content="Elegí una mascota, probá las poses y reacciones, ajustá cómo se mueve y copiá el código para integrarla en tu página.">
+<meta property="og:image" content="https://gvastethecreator.github.io/page-pet-skill/es/playground/og.jpg">
+<meta property="og:image:alt" content="El editor de Page Pet con Moklo y la colección de mascotas.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:url" content="https://gvastethecreator.github.io/page-pet-skill/es/playground/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Page Pet — Editor de mascotas">
+<meta name="twitter:description" content="Elegí una mascota, probá las poses y reacciones, ajustá cómo se mueve y copiá el código para integrarla en tu página.">
+<meta name="twitter:image" content="https://gvastethecreator.github.io/page-pet-skill/es/playground/og.jpg">
+<meta name="twitter:image:alt" content="El editor de Page Pet con Moklo y la colección de mascotas.">
+  <link rel="icon" type="image/x-icon" href="../../favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png">
+  <link rel="stylesheet" href="../../playground/style.css">
+  <script src="../../accent.js"></script>
+<style>
+.languages { display:flex; align-items:center; flex:none; font:12px/1 Arial,sans-serif; letter-spacing:normal; }
+.languages a { display:grid; place-items:center; min-width:32px; min-height:44px; font:inherit; color:inherit; opacity:.7; text-decoration:none; }
+.languages a:is([aria-current],:hover,:focus-visible) { opacity:1; text-decoration:underline; text-underline-offset:4px; }
+.topbar{gap:8px;flex-wrap:wrap;height:auto;min-height:55px}.languages a{min-width:28px}.collection-search{min-width:155px} @media(max-width:700px){.topbar{display:grid;grid-template-columns:1fr auto;padding-block:8px}.header-actions{grid-column:1/-1;grid-row:2}.languages{grid-area:1/2}.collection-search{min-width:0;width:125px}.header-actions .button{padding-inline:6px}} .topbar{min-height:var(--topbar-h)} @media(max-width:700px){.topbar .brand-name{display:block}.panel-heading{gap:6px}.header-actions{justify-content:space-between}}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><button class="brand-mark" type="button" aria-label="Cambiar color de acento" title="Cambiar color de acento"><span class="brand-mark-icon" aria-hidden="true"></span></button><a class="brand-name" href="/page-pet-skill/es/">page pet</a><span class="edition">Editor de mascotas</span><span class="sr-only" id="accent-status" role="status" aria-live="polite"></span></div>
+    <div class="header-actions"><button id="open-workflow" class="button secondary">Ayuda</button><button id="open-review" class="button secondary">Revisar paquete</button><button id="open-integration" class="button secondary">Integrar</button><button id="import-button" class="button secondary">Importar</button></div>
+    <input id="import-files" type="file" accept=".json,.png,.webp,.avif" multiple hidden>
+  <div class="languages" role="navigation" aria-label="Idioma">
+  <a href="/page-pet-skill/playground/" data-language="en" lang="en" hreflang="en">EN</a> /
+  <a href="/page-pet-skill/es/playground/" data-language="es" lang="es" hreflang="es" aria-current="page">ES</a>
+</div>
+</header>
+  <main class="studio">
+    <section class="workbench" aria-label="Editor de mascotas">
+      <section class="stage-panel">
+        <div class="stage-toolbar"><div class="live-label"><i></i> Escena <span id="mode-label">Sigue el puntero</span></div><div class="stage-tools"><button id="open-poses" class="button secondary" type="button" aria-expanded="false" aria-controls="pose-panel">Poses</button><button id="open-settings" class="button secondary" type="button" aria-expanded="false" aria-controls="settings-panel">Ajustes</button><button id="reset" class="icon-button" title="Restablecer ajustes" aria-label="Restablecer ajustes">↺</button></div></div>
+        <div id="stage" class="stage" data-surface="paper">
+          <div class="stage-corner top-left"></div><div class="stage-corner bottom-right"></div>
+          <div class="stage-top"><span id="stage-name">MOKLO / 001</span><span></span></div>
+          <div class="stage-watermark" aria-hidden="true"></div>
+          <div id="loader" class="loader" hidden>
+            <img id="loader-ghost" alt="" width="220" height="220">
+            <img id="loader-fill" alt="" width="220" height="220">
+            <p id="loader-readout">Cargando</p>
+          </div>
+          <div id="mascot-position"><page-pet id="mascot" size="260" draggable label="Moklo: hacé clic para que reaccione. Usá las flechas para moverlo."></page-pet><canvas id="neutral-overlay" aria-hidden="true" hidden></canvas><div id="anchor-guides" aria-hidden="true" hidden></div></div>
+          <div class="stage-hint"><span class="hint-dot"></span> Arrastrá para mover</div>
+        </div>
+        <div class="stage-footer"><div class="surfaces" aria-label="Fondo de la escena"><button data-surface="paper" class="swatch paper active" title="Color de acento" aria-label="Color de acento" aria-pressed="true"></button><button data-surface="lilac" class="swatch lilac" title="Color complementario" aria-label="Color complementario" aria-pressed="false"></button><button data-surface="night" class="swatch night" title="Fondo oscuro" aria-label="Fondo oscuro" aria-pressed="false"></button><button data-surface="alpha" class="swatch alpha" title="Mostrar transparencia" aria-label="Mostrar transparencia" aria-pressed="false"></button></div><span id="frame-status">Cargando…</span><button id="export-png" class="button primary small">Exportar PNG</button></div>
+      </section>
+      <aside class="library panel">
+        <div class="panel-heading"><h2>Colección</h2><div class="heading-actions"><input id="collection-search" class="collection-search" type="search" placeholder="Buscá…" aria-label="Buscá una mascota" aria-controls="collection"><span id="collection-count" class="count">01</span><nav id="collection-pager" class="strip-pager" aria-label="Más mascotas de la colección" hidden><button id="collection-prev" type="button" aria-label="Mascotas anteriores">←</button><button id="collection-next" type="button" aria-label="Más mascotas">→</button></nav></div></div>
+        <div id="collection" class="collection" aria-label="Colección"></div>
+        <p id="collection-empty" class="collection-empty" role="status" hidden>No encontramos mascotas. Probá con otro nombre.</p>
+      </aside>
+      <section id="pose-panel" class="pose-section">
+        <div class="panel-heading"><h2>Poses</h2><div class="heading-actions"><span id="pose-count" hidden></span><button id="close-poses" class="icon-button close-button" type="button" aria-label="Cerrar poses">×</button></div></div>
+        <div class="pose-tabs" role="group" aria-label="Tipo de pose"><button data-kind="gaze" class="active" aria-pressed="true">Mirada <span id="gaze-count">—</span></button><button data-kind="reaction" aria-pressed="false">Reacciones <span id="reaction-count">—</span></button></div>
+        <div id="poses" class="pose-gallery"></div>
+        <nav id="pose-pager" class="pose-pager" aria-label="Páginas de reacciones" hidden><button id="pose-prev" type="button" aria-label="Reacciones anteriores">←</button><span id="pose-page" aria-live="polite"></span><button id="pose-next" type="button" aria-label="Más reacciones">→</button></nav>
+      </section>
+      <aside id="settings-panel" class="inspector panel">
+        <div class="panel-heading"><h2>Ajustes</h2><div class="heading-actions"><button id="live" class="text-button" type="button">Volver al modo en vivo</button><button id="close-settings" class="icon-button close-button" type="button" aria-label="Cerrar ajustes">×</button></div></div>
+        <div class="inspector-tabs" role="group" aria-label="Paneles de ajustes"><button data-panel="character" class="active" aria-pressed="true">Personaje</button><button data-panel="motion" aria-pressed="false">Movimiento</button><button data-panel="scene" aria-pressed="false">Escena</button></div>
+        <div id="character-controls" class="inspector-content">
+          <div class="control-section"><div class="label-row"><label for="size">Tamaño</label><output id="size-value" for="size">260 px</output></div><input id="size" type="range" min="100" max="360" value="260" step="10"></div>
+          <div id="neck-control" class="control-section"><div class="label-row"><label for="neck">Altura del cuello</label><output id="neck-value" for="neck">0 px</output></div><input id="neck" type="range" min="-24" max="24" value="0" step="1"></div>
+          <div class="control-section"><div class="label-row"><label for="click-reaction">Al hacer clic</label></div><select id="click-reaction"><option value="cycle">Alternar reacciones</option><option value="off">Sin reacción</option></select></div>
+          <div id="body-control" class="control-section"><div class="label-row"><label for="body-pose">Pose del cuerpo</label></div><select id="body-pose"><option value="auto">Automática</option></select></div>
+          <div class="control-section"><div class="label-row"><label for="reaction-preview">Probar reacción</label></div><div class="preview-reaction"><select id="reaction-preview"></select><button id="try-reaction" class="icon-button" aria-label="Probar reacción">▷</button></div></div>
+        </div>
+        <div id="motion-controls" class="inspector-content" hidden>
+          <div class="control-section"><div class="label-row"><label for="motion-preset">Estilo</label></div><select id="motion-preset"><option value="soft">Suave</option><option value="jelly">Gelatina</option><option value="elastic">Elástico</option><option value="custom" disabled>A medida</option></select></div>
+          <div class="motion-grid">
+            <div class="control-section"><div class="label-row"><label for="physics">Intensidad</label><output id="physics-value" for="physics">45 %</output></div><input id="physics" type="range" min="0" max="100" value="45" step="5" title="Intensidad general del movimiento. En cero se desactiva."></div>
+            <div class="control-section"><div class="label-row"><label for="jelly">Gelatina</label><output id="jelly-value" for="jelly">65 %</output></div><input id="jelly" type="range" min="0" max="100" value="65" step="5" title="Cuánto se estira y se dobla la mascota al arrastrarla."></div>
+            <div class="control-section"><div class="label-row"><label for="inertia">Inercia</label><output id="inertia-value" for="inertia">35 %</output></div><input id="inertia" type="range" min="0" max="100" value="35" step="5" title="Deslizamiento al soltar. En cero se queda donde la soltás."></div>
+            <div class="control-section"><div class="label-row"><label for="bounce">Rebote</label><output id="bounce-value" for="bounce">40 %</output></div><input id="bounce" type="range" min="0" max="100" value="40" step="5" title="Rebote al soltar, en los bordes y al terminar una reacción."></div>
+            <div class="control-section"><div class="label-row"><label for="weight">Peso</label><output id="weight-value" for="weight">45 %</output></div><input id="weight" type="range" min="0" max="100" value="45" step="5" title="A mayor peso, más lenta y suave es la respuesta."></div>
+            <div class="control-section"><div class="label-row"><label for="damping">Amortiguación</label><output id="damping-value" for="damping">55 %</output></div><input id="damping" type="range" min="0" max="100" value="55" step="5" title="Cuánto tardan en detenerse la oscilación y el deslizamiento."></div>
+            <div class="control-section"><div class="label-row"><label for="reactionMotion">Reacciones</label><output id="reactionMotion-value" for="reactionMotion">70 %</output></div><input id="reactionMotion" type="range" min="0" max="100" value="70" step="5" title="Movimiento de las reacciones, independiente del arrastre."></div>
+            <div class="control-section"><div class="label-row"><label for="reactionSpeed">Ritmo</label><output id="reactionSpeed-value" for="reactionSpeed">100 %</output></div><input id="reactionSpeed" type="range" min="50" max="150" value="100" step="5" title="Velocidad de las reacciones."></div>
+            <div class="control-section"><div class="label-row"><label for="clickResponse">Impulso del clic</label><output id="clickResponse-value" for="clickResponse">35 %</output></div><input id="clickResponse" type="range" min="0" max="100" value="35" step="5" title="La reacción empieza con un impulso desde el punto donde hacés clic. En cero usa el anclaje habitual."></div>
+          </div>
+          <button id="try-motion" class="button motion-preview">Probar reacción</button>
+        </div>
+        <div id="scene-controls" class="inspector-content" hidden>
+          <div class="control-section"><div class="label-row"><label for="placement">Posición</label><span class="mini-label">15 + libre</span></div><select id="placement"><option value="free">Posición libre</option></select><div class="coordinates"><label>X <input id="position-x" type="range" min="0" max="100" value="50"></label><label>Y <input id="position-y" type="range" min="0" max="100" value="53"></label></div></div>
+          <div class="control-section switches"><label for="tracking">Seguir el puntero<input id="tracking" type="checkbox" role="switch" checked></label><label for="idle">Parpadear y descansar<input id="idle" type="checkbox" role="switch" checked></label><label for="paused">Pausar movimiento<input id="paused" type="checkbox" role="switch"></label></div>
+          <div class="control-section switches"><label for="guides">Mostrar anclajes<input id="guides" type="checkbox" role="switch"></label><label for="onion">Mostrar pose neutra<input id="onion" type="checkbox" role="switch"></label></div>
+          <div id="layer-controls" class="control-section switches" hidden><label>Cuerpo<input id="show-body" type="checkbox" role="switch" checked></label><label>Cabeza<input id="show-head" type="checkbox" role="switch" checked></label></div>
+        </div>
+        <p id="motion-note" class="motion-note" hidden>Movimiento reducido. Podés arrastrar y elegir poses sin inercia ni estiramiento.</p>
+        <button id="export-settings" class="button">Guardar ajustes</button>
+      </aside>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </main>
+  <dialog id="integration-dialog" aria-labelledby="integration-title">
+    <div class="panel-heading"><h2 id="integration-title">Integrá la mascota en tu página</h2><button id="close-integration" class="icon-button close-button" type="button" aria-label="Cerrar integración">×</button></div>
+    <div class="dialog-body">
+      <p>Copiá el entorno de ejecución y el paquete a tu proyecto.</p>
+      <div class="code-card"><pre id="embed-code"></pre><button id="copy-code" class="button primary">Copiar código</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="workflow-dialog" aria-labelledby="workflow-title">
+    <div class="panel-heading"><h2 id="workflow-title">De la referencia a la mascota</h2><button id="close-workflow" class="icon-button close-button" type="button" aria-label="Cerrar guía">×</button></div>
+    <div class="dialog-body">
+      <ol class="workflow-steps">
+        <li><strong>Fijá la identidad</strong><span>Referencia, paleta y una prueba del personaje entero.</span></li>
+        <li><strong>Generá las imágenes</strong><span>5 tiras de miradas y 2 hojas de reacciones con la misma referencia.</span></li>
+        <li><strong>Ajustá y alineá</strong><span>Color por material, recortes revisados, tamaño y pies estables.</span></li>
+        <li><strong>Revisá acá</strong><span>25 direcciones, 12 reacciones, transparencia, color y comparación con la pose neutra.</span></li>
+        <li><strong>Publicá e integrá</strong><span>La colección solo acepta paquetes con una revisión visual vigente.</span></li>
+      </ol>
+      <p>El agente genera y prepara los archivos. El editor importa, compara y revisa paquetes. La generación de imágenes y la aprobación del arte se hacen aparte.</p>
+      <div class="workflow-links"><a href="../../SKILL.md" target="_blank">Abrir la skill</a><a href="../../references/color.md" target="_blank">Ver notas de color</a><a href="../../references/troubleshooting.md" target="_blank">Ver correcciones</a></div>
+    </div>
+  </dialog>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="panel-heading"><h2 id="review-title">Revisar paquete</h2><button id="close-review" class="icon-button close-button" type="button" aria-label="Cerrar revisión">×</button></div>
+    <div class="dialog-body">
+      <div id="review-results" role="status" aria-live="polite"></div>
+      <p>Estas pruebas no evalúan anatomía, mirada ni color. Importá también <code>gaze-review.json</code> para ver si el registro todavía coincide con los archivos. Compará el color antes y después del ajuste.</p>
+      <div class="review-actions"><button id="compare-neutral" class="button secondary">Comparar pose neutra</button><button id="download-review" class="button primary" disabled>Guardar diagnóstico</button></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="../../playground/app.js"></script>
+<script src="../../switch-language.js"></script>
+</body>
+</html>

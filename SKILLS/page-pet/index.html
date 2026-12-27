@@ -3,41 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Page Pet collection: 28 transparent pets with gaze tracking and click reactions.">
   <meta name="color-scheme" content="dark">
   <title>Page Pet</title>
-  <meta property="og:image" content="https://gvastethecreator.github.io/page-pet-skill/og.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="Page Pet. A crowd of thirteen odd little monsters, all staring at the same mouse cursor.">
-  <meta name="twitter:image" content="https://gvastethecreator.github.io/page-pet-skill/og.jpg">
-  <meta name="twitter:image:width" content="1200">
-  <meta name="twitter:image:height" content="630">
-  <meta name="twitter:image:type" content="image/jpeg">
-  <meta name="twitter:image:alt" content="Page Pet. A crowd of thirteen odd little monsters, all staring at the same mouse cursor.">
-  <link rel="icon" type="image/x-icon" href="./favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png">
-  <link rel="stylesheet" href="./site.css">
-  <script src="./accent.js"></script>
+<script>
+(() => {
+  const root = "/page-pet-skill/";
+  const key = "language:" + "/page-pet-skill/";
+  let saved;
+  try { saved = localStorage.getItem(key); } catch {}
+  const preferred = saved || (navigator.languages || [navigator.language])
+    .map(tag => tag.split("-")[0].toLowerCase())
+    .find(lang => lang === "en" || lang === "es");
+  const robot = navigator.webdriver || /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|lighthouse|google|yandex/i.test(navigator.userAgent);
+  if (!robot && new URLSearchParams(location.search).get("lang") !== "en" && location.pathname === root && preferred === "es") {
+    location.replace("/page-pet-skill/es/" + location.search + location.hash);
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[data-language]");
+    if (!link) return;
+    const target = new URL(link.href);
+    target.search = location.search;
+    target.hash = location.hash;
+    target.searchParams.delete("lang");
+    try { localStorage.setItem(key, link.dataset.language); }
+    catch { target.searchParams.set("lang", link.dataset.language); }
+    link.href = target.href;
+  });
+})();
+</script>
+<meta name="description" content="Page Pet collection: 28 transparent pets with gaze tracking and click reactions.">
+<link rel="canonical" href="https://gvastethecreator.github.io/page-pet-skill/">
+<link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/page-pet-skill/">
+<link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/page-pet-skill/es/">
+<link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/page-pet-skill/">
+<meta property="og:title" content="Page Pet">
+<meta property="og:description" content="Page Pet collection: 28 transparent pets with gaze tracking and click reactions.">
+<meta property="og:image" content="https://gvastethecreator.github.io/page-pet-skill/og.jpg">
+<meta property="og:image:alt" content="Page Pet. A crowd of thirteen odd little monsters, all staring at the same mouse cursor.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:url" content="https://gvastethecreator.github.io/page-pet-skill/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Page Pet">
+<meta name="twitter:description" content="Page Pet collection: 28 transparent pets with gaze tracking and click reactions.">
+<meta name="twitter:image" content="https://gvastethecreator.github.io/page-pet-skill/og.jpg">
+<meta name="twitter:image:alt" content="Page Pet. A crowd of thirteen odd little monsters, all staring at the same mouse cursor.">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
+  <link rel="stylesheet" href="site.css">
+  <script src="accent.js"></script>
+<style>
+.languages { display:flex; align-items:center; flex:none; font:12px/1 Arial,sans-serif; letter-spacing:normal; }
+.languages a { display:grid; place-items:center; min-width:32px; min-height:44px; font:inherit; color:inherit; opacity:.7; text-decoration:none; }
+.languages a:is([aria-current],:hover,:focus-visible) { opacity:1; text-decoration:underline; text-underline-offset:4px; }
+.site-header{gap:8px;flex-wrap:wrap} .roster-grid span{white-space:normal;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
   <header class="site-header">
-    <div class="brand"><button class="brand-mark" type="button" aria-label="Change accent color" title="Change accent color"><span class="brand-mark-icon" aria-hidden="true"></span></button><a class="brand-name" href="./">page pet</a><span class="sr-only" id="accent-status" role="status" aria-live="polite"></span></div>
+    <div class="brand"><button class="brand-mark" type="button" aria-label="Change accent color" title="Change accent color"><span class="brand-mark-icon" aria-hidden="true"></span></button><a class="brand-name" href="/page-pet-skill/">page pet</a><span class="sr-only" id="accent-status" role="status" aria-live="polite"></span></div>
     <nav aria-label="Primary">
-      <a href="./playground/">Playground</a>
+      <a data-subpage="playground/" href="/page-pet-skill/playground/">Playground</a>
       <a href="https://github.com/gvastethecreator/page-pet-skill">GitHub</a>
     </nav>
-  </header>
+  <div class="languages" role="navigation" aria-label="Language">
+  <a href="/page-pet-skill/" data-language="en" lang="en" hreflang="en" aria-current="page">EN</a> /
+  <a href="/page-pet-skill/es/" data-language="es" lang="es" hreflang="es">ES</a>
+</div>
+</header>
   <main>
     <section class="intro" aria-labelledby="intro-title">
       <div><h1 id="intro-title">A little character for your page.</h1><p>Interactive pets. Transparent sprites. A skill to make them your own.</p></div>
-      <a class="button primary" href="./playground/">Open playground <span aria-hidden="true">↗</span></a>
+      <a class="button primary" data-subpage="playground/" href="/page-pet-skill/playground/">Open playground <span aria-hidden="true">↗</span></a>
     </section>
     <section class="stage" aria-label="Selected pet" aria-busy="true">
       <div class="pet-preview">
-        <img id="pet-placeholder" class="pet-placeholder" src="./assets/moklo-single/thumb.webp" alt="" width="260" height="260">
+        <img id="pet-placeholder" class="pet-placeholder" src="assets/moklo-single/thumb.webp" alt="" width="260" height="260">
         <page-pet id="pet" size="260" label="Moklo: click to react"></page-pet>
       </div>
       <p id="pet-name">Moklo</p>
@@ -51,7 +97,8 @@
     <span>Install the skill</span>
     <code>npx skills add gvastethecreator/page-pet-skill --skill page-pet</code>
   </footer>
-  <script type="module" src="./runtime/page-pet.js"></script>
-  <script type="module" src="./site.js"></script>
+  <script type="module" src="runtime/page-pet.js"></script>
+  <script type="module" src="site.js"></script>
+<script src="switch-language.js"></script>
 </body>
 </html>

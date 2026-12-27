@@ -1,3 +1,4 @@
+const local = (en, es) => document.documentElement.lang === "es" ? es : en;
 // Read-only pack evidence. This never creates a visual approval or publishes art.
 export const hashBytes = async bytes => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
   .map(n => n.toString(16).padStart(2, '0')).join('');
@@ -55,11 +56,11 @@ export async function inspectPack(pack) {
 
 export function renderInspection(target, result) {
   const checks = [
-    ['Gaze', result.coverage && !result.duplicateGazes.length, `${result.gazeCount} / 25 · ${result.coverage ? 'full grid' : 'coverage is wrong'} · ${result.duplicateGazes.length ? 'exact copies: '+result.duplicateGazes.join(', ') : 'no exact copies'}`],
-    ['Reactions', result.reactionCount === 12, `${result.reactionCount} / 12`],
-    ['Transparency', !result.alphaFailures.length, result.alphaFailures.length ? result.alphaFailures.join(', ') : 'Real alpha and visible pixels in every pose'],
-    ['Format', result.fullCharacter, result.fullCharacter ? 'One complete sprite per pose' : 'Separate layers: outside the current flow'],
-    ['Visual review', result.visualRecord === 'current', ({current:'Current record, bound to these files',missing:'No record: review still required',stale:'Record is stale: the files changed',incomplete:'Record is incomplete or has failures'})[result.visualRecord]],
+    [local("Gaze", "Mirada"), result.coverage && !result.duplicateGazes.length, `${result.gazeCount} / 25 · ${result.coverage ? local("full grid", "grilla completa") : local("coverage is wrong", "cobertura incorrecta")} · ${result.duplicateGazes.length ? local("exact copies: ", "copias exactas: ")+result.duplicateGazes.join(', ') : local("no exact copies", "sin copias exactas")}`],
+    [local("Reactions", "Reacciones"), result.reactionCount === 12, `${result.reactionCount} / 12`],
+    [local("Transparency", "Transparencia"), !result.alphaFailures.length, result.alphaFailures.length ? result.alphaFailures.join(', ') : local("Real alpha and visible pixels in every pose", "Todas las poses tienen transparencia y píxeles visibles")],
+    [local("Format", "Formato"), result.fullCharacter, result.fullCharacter ? local("One complete sprite per pose", "Un personaje completo por pose") : local("Separate layers: outside the current flow", "Capas separadas fuera del flujo actual")],
+    [local("Visual review", "Revisión visual"), result.visualRecord === 'current', ({current:local("Current record, bound to these files", "Registro vigente para estos archivos"),missing:local("No record: review still required", "Falta el registro de revisión"),stale:local("Record is stale: the files changed", "El registro quedó desactualizado porque cambiaron los archivos"),incomplete:local("Record is incomplete or has failures", "Registro incompleto o con errores")})[result.visualRecord]],
   ];
   target.replaceChildren();
   for (const [name, pass, detail] of checks) {
