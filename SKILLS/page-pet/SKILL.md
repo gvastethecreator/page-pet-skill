@@ -9,6 +9,10 @@ Create an interactive page pet from **one complete-character sprite per pose**. 
 
 ## Workflow
 
+For a preview of an existing pack, go directly to step 5 with its manifest and sheets. Report the observed behavior and any missing review evidence. Do not generate new art, rebuild the atlas, approve reviews or modify the catalog for a preview.
+
+For new art, follow steps 1–5. Keep a draft outside the active catalog unless publication was requested. Steps 6–7 are mandatory for publication. Complete both reviews before running the publish command.
+
 1. Identify the character, source reference, target page, and useful behaviors. Read [references/generation.md](references/generation.md). Keep each character in its own source directory and image-generation call. Record the reference and generated-source hashes; never pass another character's reference or output into the pack. Select one complete neutral character as the immutable identity and color reference. Every direction and reaction must draw the full character at the same apparent scale, palette, lighting, and foot baseline. Real gaze changes rotate the head and change perspective; moving only pupils does not qualify.
    - Record the anatomical side of every asymmetric feature using the [identity-side map](references/generation.md#lock-asymmetric-features). Do not write profile prompts until the near/far side is resolved from the frontal reference.
    - Done when the character, reference hashes, identity-side map, and complete-character contract are recorded.
@@ -27,11 +31,12 @@ Create an interactive page pet from **one complete-character sprite per pose**. 
 5. Use the packaged skill playground: its flow guide explains the stages; import `manifest.json`, all sheets, and `gaze-review.json` when available. Use **Review pack** for coverage, alpha, duplicate art, and review-record freshness, then **Compare neutral pose** for visual scale/anchor checks. Inspect all adjacent yaw/pitch changes, reactions, color, alpha edges, click/idle behavior, and PNG export at actual display size on light and dark backgrounds. The head/body transition is part of each original drawing; no runtime neck adjustment is required. The browser diagnosis never approves or publishes art.
    - Done when both technical evidence and visual checks pass.
 
-6. Complete the mandatory [gaze review](references/generation.md#mandatory-gaze-publication-gate). The builder creates `gaze-review.png` sorted as a true target grid and a pending `gaze-review.json`. Observe every frame independently of its label; record the visible head/eye direction and concrete feature evidence. Check all 25 cursor targets in the browser. Publish only with `scripts/review_gaze.py publish <pack> --catalog <assets/catalog.json>`. Missing, failed, or stale reviews block that command. This validates evidence records, not visual semantics automatically; never fill approval fields merely because a build or frame count passed.
-   - Done when `publish` accepted the pack and the catalog lists it.
+6. Complete the mandatory [gaze review](references/generation.md#mandatory-gaze-publication-gate). The builder creates `gaze-review.png` sorted as a true target grid and a pending `gaze-review.json`. Observe every frame independently of its label and record the visible head/eye direction and concrete feature evidence. Check all 25 cursor targets in the browser. Never fill approval fields merely because a build or frame count passed.
+   - Done when the review record matches the observed directions and current atlas.
 
 7. Include the build report, sorted contact, and completed gaze and identity reviews with the published pack. `identity-review.json` must cover every asymmetric landmark in all 25 directions and 12 reactions; publication blocks missing or stale records. Counts, hashes, alignment, and RGB samples are technical gates; they do not prove artistic continuity. Record remaining differences for human review.
-   - Done when the pack is self-contained and remaining visual limits are recorded.
+   - After both reviews pass, publish only with `scripts/review_gaze.py publish <pack> --catalog <assets/catalog.json>`. Missing, failed or stale evidence blocks publication.
+   - Done when the pack is self-contained, remaining visual limits are recorded, the command accepted the pack and the catalog lists it.
 
 The active `assets/catalog.json` is the collection authority; count pets from it, not from this file. Each published pet has 25 complete gaze poses and 12 complete reactions in one 3200×5120 atlas of 640px cells. `assets/moklo-single/manifest.json` is the default. Keep character sources, reviewed layouts, and provenance beside the work that produced them. For characters based on multiple reference views, preserve and hash every reference in `additionalReferences` alongside the primary `referenceSha256`. Historical layered and four-pose pilot packs may still load in the runtime; they are not in the active catalog or this workflow.
 
