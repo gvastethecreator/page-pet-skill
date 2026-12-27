@@ -15,8 +15,8 @@
     }
     return list;
   };
-  // Keep reference links valid when the address changes in place.
-  for (const link of document.querySelectorAll(".workflow-links a")) link.href = link.href;
+  // Keep icons and reference links valid when the address changes in place.
+  for (const link of document.querySelectorAll(".workflow-links a, link[rel$=icon]")) link.href = link.href;
   const nodes = fields(document.body);
   const initial = document.documentElement.lang;
   const pages = { [initial]: nodes.map(node => node.nodeValue) };
