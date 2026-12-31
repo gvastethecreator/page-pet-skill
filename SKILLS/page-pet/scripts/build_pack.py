@@ -364,7 +364,7 @@ def main():
         'packedAtlasSize':list(single_atlas.size) if single_atlas else None,'occupancy':args.occupancy,
         'torsoColorSamples':color_samples,'torsoColorLimit':args.color_limit,'colorLeveling':color_reviews,
         'frames':{key:measures for key,_,_,measures,_ in compiled}}
-    (args.out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+    (args.out/'manifest.json').write_bytes((json.dumps(manifest,indent=2)+'\n').encode('utf-8'))
     (args.out/'build-report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     save_thumbnail(args.out, manifest)
     qa_images(compiled,target,args.size,args.out)

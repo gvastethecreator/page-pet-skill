@@ -115,8 +115,12 @@ def check(pack, publication=False):
         if pixel_hash in pixels:
             raise ValueError('Exact duplicate gaze art cannot establish distinct directions')
         pixels.add(pixel_hash)
+    if publication and not (pack / 'gaze-review.png').is_file():
+        raise ValueError('Publication requires the reviewed gaze contact sheet (gaze-review.png)')
     if publication or (pack / 'identity-review.json').exists():
         check_identity(pack, manifest)
+    if not (pack / 'identity-review.json').exists():
+        print('Legacy or incomplete pack: missing identity-review.json. Publication blocked.')
     print(f"{manifest['name']}: {len(frames)} gaze review entries valid (record validation, not automatic vision)")
 
 

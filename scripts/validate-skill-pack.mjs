@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +51,15 @@ const catalog = JSON.parse(fs.readFileSync(path.join(skill, "assets", "catalog.j
 if (!Array.isArray(catalog) || catalog.length === 0) fail("catalog.json must list packs");
 for (const entry of catalog) {
   const packDir = path.join(skill, "assets", path.dirname(entry.replace(/^\.\//, "")));
+  const hash = name => createHash("sha256").update(fs.readFileSync(path.join(packDir, name))).digest("hex");
+  const manifestHash = hash("manifest.json");
+  const atlasHash = hash("mascot.webp");
+  for (const file of ["gaze-review.json", "identity-review.json"]) {
+    if (file === "identity-review.json" && !fs.existsSync(path.join(packDir, file))) continue;
+    const { binding } = JSON.parse(fs.readFileSync(path.join(packDir, file), "utf8"));
+    if (binding.manifest !== manifestHash || binding.sheets["mascot.webp"] !== atlasHash)
+      fail('Stale ' + file + ' in ' + packDir);
+  }
   for (const file of ["manifest.json", "mascot.webp", "thumb.webp", "gaze-review.json", "build-report.json"]) {
     const full = path.join(packDir, file);
     if (!fs.existsSync(full)) fail(`missing ${path.relative(root, full)}`);

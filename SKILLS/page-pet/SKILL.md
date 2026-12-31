@@ -1,15 +1,19 @@
 ---
 name: page-pet
-description: "Create transparent full-character page-pet spritesheets with Codex, 25 gaze poses and 12 reactions, and preview local packs."
+description: "Create transparent full-character page-pet spritesheets, 25 gaze poses and 12 reactions, and preview local packs."
 ---
 
 # Page Pet
 
-Create an interactive page pet from **one complete-character sprite per pose**. Head and body are drawn together in each frame. Source art can span several generations; pack accepted frames into one transparent runtime atlas. Browser runtime, build scripts, and playground run locally with no API keys, remote fonts, or telemetry. New art uses Codex's built-in image tool, which needs connectivity.
+Create an interactive page pet from **one complete-character sprite per pose**. Head and body are drawn together in each frame. Source art can span several generations; pack accepted frames into one transparent runtime atlas. Browser runtime, build scripts, and playground run locally with no API keys, remote fonts, or telemetry. Use the available image tool for new art only.
 
-## Workflow
+## Preview an existing pack
 
-For a preview of an existing pack, go directly to step 5 with its manifest and sheets. Report the observed behavior and any missing review evidence. Do not generate new art, rebuild the atlas, approve reviews or modify the catalog for a preview.
+Run `python scripts/export_preview.py <pack-directory> <new.html>` from this skill. Open the file offline, move across both edges, click and check that tracking resumes. It embeds the real runtime and supplied sheets. For full visual inspection use the playground in step 5.
+
+Report missing evidence and stale records separately. A legacy pack can work without an identity review. Never redraw, rebuild, approve or publish during preview. Do not reformat manifests after review.
+
+## Create a pack
 
 For new art, follow steps 1–5. Keep a draft outside the active catalog unless publication was requested. Steps 6–7 are mandatory for publication. Complete both reviews before running the publish command.
 
